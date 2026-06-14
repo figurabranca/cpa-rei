@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPA Manager</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161b24;
+    --surface2: #1e2535;
+    --border: #2a3347;
+    --accent: #00e5a0;
+    --accent2: #0099ff;
+    --danger: #ff4757;
+    --warn: #ffa502;
+    --text: #e8edf5;
+    --muted: #6b7a96;
+    --mono: 'Courier New', monospace;
+    --sans: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--muted); font-weight: 400; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--surface2); }
+  .tab-btn.active { color: var(--accent); background: rgba(0,229,160,.1); }
+
+  /* ── LAYOUT ── */
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .card-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .card-value.green { color: var(--accent); }
+  .card-value.red { color: var(--danger); }
+  .card-value.blue { color: var(--accent2); }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── GRIDS ── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:900px) { .grid-4 { grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:600px) { .grid-4, .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .section-title small {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 8px;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+  }
+  .btn-primary { background: var(--accent); color: #0d0f14; }
+  .btn-primary:hover { background: #00ffb0; }
+  .btn-danger { background: rgba(255,71,87,.15); color: var(--danger); border: 1px solid rgba(255,71,87,.3); }
+  .btn-danger:hover { background: rgba(255,71,87,.25); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--surface2); }
+  th {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(42,51,71,.5);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(30,37,53,.5); }
+  .num { font-family: var(--mono); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: rgba(0,229,160,.15); color: var(--accent); }
+  .badge-red { background: rgba(255,71,87,.15); color: var(--danger); }
+  .badge-warn { background: rgba(255,165,2,.15); color: var(--warn); }
+  .badge-blue { background: rgba(0,153,255,.15); color: var(--accent2); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    padding: 2px;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    margin-bottom: 6px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 10px 12px;
+    transition: border-color .15s;
+    font-family: var(--sans);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  select option { background: var(--surface); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ── SEPARADORES ── */
+  .gap-20 { margin-top: 20px; }
+  .gap-28 { margin-top: 28px; }
+
+  /* ── CHIP STATUS ── */
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+  }
+  .dot-green { background: var(--accent); }
+  .dot-red { background: var(--danger); }
+  .dot-warn { background: var(--warn); }
+  .dot-blue { background: var(--accent2); }
+
+  /* ── DAILY LOG ── */
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  @media(max-width:700px){ .day-grid { grid-template-columns: repeat(4,1fr); } }
+  @media(max-width:400px){ .day-grid { grid-template-columns: repeat(3,1fr); } }
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    transition: all .15s;
+    position: relative;
+  }
+  .day-cell:hover { border-color: var(--accent); }
+  .day-cell .day-n { font-weight: 700; font-size: 13px; }
+  .day-cell .day-v { font-size: 10px; color: var(--muted); }
+  .day-cell.has-pos { background: rgba(0,229,160,.1); border-color: rgba(0,229,160,.3); }
+  .day-cell.has-neg { background: rgba(255,71,87,.1); border-color: rgba(255,71,87,.3); }
+  .day-cell.today-cell { border-color: var(--accent2); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--accent); transition: width .3s; }
+  .progress-fill.red { background: var(--danger); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* ── TOOLTIP ── */
+  [title] { cursor: help; }
+
+  /* ── ALERT ── */
+  .alert {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert-info { background: rgba(0,153,255,.1); border: 1px solid rgba(0,153,255,.3); color: var(--accent2); }
+  .alert-warn { background: rgba(255,165,2,.1); border: 1px solid rgba(255,165,2,.3); color: var(--warn); }
+
+  /* ── MONTH SELECTOR ── */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .month-nav button {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .month-nav button:hover { border-color: var(--accent); }
+  .month-label { font-size: 15px; font-weight: 600; min-width: 140px; text-align: center; }
+
+  /* ── PLATFORM PICKER ── */
+  .plat-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all .1s;
+    margin: 3px;
+  }
+  .plat-tag.sel { background: rgba(0,229,160,.15); border-color: var(--accent); color: var(--accent); }
+
+  /* ── TOTALIZADOR ── */
+  .total-row td { font-weight: 700; border-top: 2px solid var(--border); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">CPA<span>/mgr</span></div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showPage('dashboard')">📊 Dashboard</button>
+    <button class="tab-btn" onclick="showPage('ciclos')">🔄 Ciclos</button>
+    <button class="tab-btn" onclick="showPage('diario')">📅 Diário</button>
+    <button class="tab-btn" onclick="showPage('config')">⚙️ Config</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ══════════════ DASHBOARD ══════════════ -->
+  <div id="page-dashboard" class="page active">
+    <div class="section-header">
+      <div class="section-title">Visão Geral <small id="dash-periodo"></small></div>
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Exportar CSV</button>
+    </div>
+
+    <div class="grid-4" id="kpi-grid">
+      <div class="card">
+        <div class="card-title">Capital Total</div>
+        <div class="card-value blue" id="kpi-capital">R$ 0</div>
+        <div class="card-sub" id="kpi-capital-sub"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Lucro Líquido</div>
+        <div class="card-value green" id="kpi-lucro">R$ 0</div>
+        <div class="card-sub" id="kpi-roi">ROI: 0%</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Total Depositado</div>
+        <div class="card-value" id="kpi-dep">R$ 0</div>
+        <div class="card-sub" id="kpi-dep-sub"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Gastos Operacionais</div>
+        <div class="card-value red" id="kpi-gastos">R$ 0</div>
+        <div class="card-sub" id="kpi-gastos-sub"></div>
+      </div>
+    </div>
+
+    <div class="gap-20"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Contas por Status</div>
+        <div id="status-breakdown" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Plataformas Ativas</div>
+        <div id="plat-breakdown" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div class="gap-20"></div>
+    <div class="section-header">
+      <div class="section-title">Últimos Ciclos</div>
+      <button class="btn btn-primary" onclick="openModal('modal-ciclo')">+ Novo Ciclo</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Plataforma</th><th>Depósito</th><th>Bônus/Bau</th>
+            <th>Saque</th><th>Lucro</th><th>Status</th><th>Data</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="dash-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════ CICLOS ══════════════ -->
+  <div id="page-ciclos" class="page">
+    <div class="section-header">
+      <div class="section-title">Todos os Ciclos</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="filter-plat" onchange="renderCiclos()" style="width:auto;padding:8px 12px;font-size:13px;">
+          <option value="">Todas as plataformas</option>
+        </select>
+        <select id="filter-status" onchange="renderCiclos()" style="width:auto;padding:8px 12px;font-size:13px;">
+          <option value="">Todos os status</option>
+          <option value="Concluído">Concluído</option>
+          <option value="Em andamento">Em andamento</option>
+          <option value="Cancelado">Cancelado</option>
+          <option value="Aguardando saque">Aguardando saque</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('modal-ciclo')">+ Novo Ciclo</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Plataforma</th><th>Conta Nº</th><th>Depósito</th>
+            <th>Bônus/Bau</th><th>Saque</th><th>Lucro Bruto</th>
+            <th>SMS/Proxy</th><th>Lucro Líq.</th><th>Status</th><th>Data</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="ciclos-table"></tbody>
+        <tfoot><tr class="total-row" id="ciclos-total"></tr></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════ DIÁRIO ══════════════ -->
+  <div id="page-diario" class="page">
+    <div class="section-header">
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <div class="month-label" id="month-label"></div>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <button class="btn btn-primary" onclick="openDayModal()">+ Registrar Dia</button>
+    </div>
+
+    <div class="grid-4 gap-20">
+      <div class="card">
+        <div class="card-title">Lucro do Mês</div>
+        <div class="card-value green" id="month-lucro">R$ 0</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Dias Positivos</div>
+        <div class="card-value" id="month-pos">0</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Dias Negativos</div>
+        <div class="card-value red" id="month-neg">0</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ciclos no Mês</div>
+        <div class="card-value blue" id="month-ciclos">0</div>
+      </div>
+    </div>
+
+    <div class="gap-20 card">
+      <div class="card-title" style="margin-bottom:12px;">Calendário — clique num dia para registrar</div>
+      <div class="day-grid" id="day-grid"></div>
+    </div>
+
+    <div class="gap-20">
+      <div class="section-title" style="margin-bottom:12px;">Registros do Mês</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Dia</th><th>Lucro Bruto</th><th>Gastos</th><th>Lucro Líq.</th><th>Capital</th><th>Nota</th><th></th></tr>
+          </thead>
+          <tbody id="diario-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ CONFIG ══════════════ -->
+  <div id="page-config" class="page">
+    <div class="section-title" style="margin-bottom:20px;">Configurações</div>
+
+    <div class="alert alert-info">
+      ℹ️ O CPA (Cost Per Acquisition) é uma estratégia onde você cria contas em plataformas de apostas, deposita o valor mínimo para ativar bônus/bau, e saca o lucro. Cada "ciclo" = uma conta criada e trabalhada.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;">Capital Base</div>
+        <div class="form-group">
+          <label>Capital inicial (R$)</label>
+          <input type="number" id="cfg-capital" placeholder="ex: 5000" oninput="saveConfig()">
+        </div>
+        <div class="form-group">
+          <label>Meta mensal de lucro (R$)</label>
+          <input type="number" id="cfg-meta" placeholder="ex: 3000" oninput="saveConfig()">
+        </div>
+        <div class="form-group">
+          <label>Custo médio SMS (R$)</label>
+          <input type="number" id="cfg-sms" placeholder="ex: 2.50" oninput="saveConfig()" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Custo médio Proxy/VPN (R$)</label>
+          <input type="number" id="cfg-proxy" placeholder="ex: 1.00" oninput="saveConfig()" step="0.01">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;">Plataformas</div>
+        <div id="plat-list" style="margin-bottom:12px;"></div>
+        <div class="form-row">
+          <input type="text" id="new-plat-name" placeholder="Nome da plataforma">
+          <input type="number" id="new-plat-dep" placeholder="Depósito mín. (R$)" step="0.01">
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <input type="number" id="new-plat-bau" placeholder="Bônus/Bau padrão (R$)" step="0.01">
+          <button class="btn btn-primary" onclick="addPlat()">Adicionar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gap-20 card">
+      <div class="card-title" style="margin-bottom:12px;">Dados</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="exportJSON()">⬇ Backup JSON</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('import-input').click()">⬆ Restaurar JSON</button>
+        <button class="btn btn-danger" onclick="clearAll()">🗑 Limpar Tudo</button>
+        <input type="file" id="import-input" accept=".json" style="display:none" onchange="importJSON(event)">
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════ MODAL CICLO ══════════════ -->
+<div class="modal-overlay" id="modal-ciclo">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-ciclo-title">Novo Ciclo CPA</span>
+      <button class="modal-close" onclick="closeModal('modal-ciclo')">✕</button>
+    </div>
+
+    <input type="hidden" id="ciclo-id">
+
+    <div class="form-group">
+      <label>Plataforma</label>
+      <select id="ciclo-plat"></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Número da Conta / Ciclo</label>
+        <input type="text" id="ciclo-conta" placeholder="ex: 001">
+      </div>
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="ciclo-data">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Depósito (R$)</label>
+        <input type="number" id="ciclo-dep" placeholder="0.00" step="0.01" oninput="calcCicloPreview()">
+      </div>
+      <div class="form-group">
+        <label>Bônus / Bau recebido (R$)</label>
+        <input type="number" id="ciclo-bau" placeholder="0.00" step="0.01" oninput="calcCicloPreview()">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Valor sacado (R$)</label>
+        <input type="number" id="ciclo-saque" placeholder="0.00" step="0.01" oninput="calcCicloPreview()">
+      </div>
+      <div class="form-group">
+        <label>Custo SMS (R$)</label>
+        <input type="number" id="ciclo-sms" placeholder="0.00" step="0.01" oninput="calcCicloPreview()">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Custo Proxy/VPN (R$)</label>
+        <input type="number" id="ciclo-proxy" placeholder="0.00" step="0.01" oninput="calcCicloPreview()">
+      </div>
+      <div class="form-group">
+        <label>Outros gastos (R$)</label>
+        <input type="number" id="ciclo-outros" placeholder="0.00" step="0.01" oninput="calcCicloPreview()">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="ciclo-status">
+        <option value="Em andamento">Em andamento</option>
+        <option value="Aguardando saque">Aguardando saque</option>
+        <option value="Concluído">Concluído</option>
+        <option value="Cancelado">Cancelado</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Observação</label>
+      <input type="text" id="ciclo-obs" placeholder="Opcional">
+    </div>
+
+    <!-- Preview cálculo -->
+    <div class="card" style="background:var(--surface2);margin-top:4px;">
+      <div class="card-title">Resultado Calculado</div>
+      <div style="display:flex;gap:24px;margin-top:8px;flex-wrap:wrap;">
+        <div><div class="card-title">Lucro Bruto</div><div class="num" id="prev-bruto" style="font-size:16px;color:var(--accent)">R$ 0,00</div></div>
+        <div><div class="card-title">Total Gastos</div><div class="num" id="prev-gastos" style="font-size:16px;color:var(--danger)">R$ 0,00</div></div>
+        <div><div class="card-title">Lucro Líquido</div><div class="num" id="prev-liq" style="font-size:16px;font-weight:700;">R$ 0,00</div></div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ciclo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCiclo()">Salvar Ciclo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL DIA ══════════════ -->
+<div class="modal-overlay" id="modal-dia">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-dia-title">Registrar Dia</span>
+      <button class="modal-close" onclick="closeModal('modal-dia')">✕</button>
+    </div>
+    <input type="hidden" id="dia-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="dia-data">
+      </div>
+      <div class="form-group">
+        <label>Capital do dia (R$)</label>
+        <input type="number" id="dia-capital" placeholder="0.00" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Lucro Bruto (R$)</label>
+        <input type="number" id="dia-lucro-bruto" placeholder="0.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Gastos do dia (R$)</label>
+        <input type="number" id="dia-gastos" placeholder="0.00" step="0.01">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Nota / Observação</label>
+      <textarea id="dia-nota" rows="2" placeholder="Como foi o dia?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-dia')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveDia()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════
+const DB_KEY = 'cpa_mgr_v1';
+
+function loadDB() {
+  try {
+    return JSON.parse(localStorage.getItem(DB_KEY)) || defaultDB();
+  } catch { return defaultDB(); }
+}
+
+function defaultDB() {
+  return {
+    config: { capital: 0, meta: 0, sms: 2.50, proxy: 1.00 },
+    plataformas: [
+      { id: 'p1', nome: '888 Casino', dep: 500, bau: 0 },
+      { id: 'p2', nome: 'Betano', dep: 200, bau: 0 },
+      { id: 'p3', nome: 'Sportingbet', dep: 100, bau: 0 },
+    ],
+    ciclos: [],
+    diario: []
+  };
+}
+
+function saveDB(db) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+let db = loadDB();
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+let editingCicloId = null;
+let editingDiaId = null;
+
+const fmt = v => 'R$ ' + parseFloat(v || 0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtN = v => parseFloat(v || 0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const today = () => new Date().toISOString().slice(0,10);
+const parseNum = id => parseFloat(document.getElementById(id)?.value || 0) || 0;
+
+function statusBadge(s) {
+  const map = {
+    'Concluído': 'badge-green',
+    'Em andamento': 'badge-blue',
+    'Aguardando saque': 'badge-warn',
+    'Cancelado': 'badge-red'
+  };
+  return `<span class="badge ${map[s]||'badge-blue'}">${s}</span>`;
+}
+
+function getPlat(id) {
+  return db.plataformas.find(p => p.id === id) || { nome: id };
+}
+
+function cicloLucroLiq(c) {
+  const bruto = (parseFloat(c.saque)||0) - (parseFloat(c.dep)||0);
+  const gastos = (parseFloat(c.sms)||0) + (parseFloat(c.proxy)||0) + (parseFloat(c.outros)||0);
+  return { bruto, gastos, liq: bruto - gastos };
+}
+
+// ══════════════════════════════════════════
+//  NAVEGAÇÃO
+// ══════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`.tab-btn[onclick*="${name}"]`).classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'ciclos') { renderCiclos(); populatePlatFilter(); }
+  if (name === 'diario') renderDiario();
+  if (name === 'config') renderConfig();
+}
+
+// ══════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-ciclo') setupCicloModal();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'modal-ciclo') { editingCicloId = null; resetCicloForm(); }
+  if (id === 'modal-dia') { editingDiaId = null; }
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); });
+});
+
+// ══════════════════════════════════════════
+//  CICLOS
+// ══════════════════════════════════════════
+function setupCicloModal() {
+  const sel = document.getElementById('ciclo-plat');
+  sel.innerHTML = db.plataformas.map(p =>
+    `<option value="${p.id}">${p.nome} — dep. mín. ${fmt(p.dep)}</option>`
+  ).join('');
+  if (!document.getElementById('ciclo-data').value) {
+    document.getElementById('ciclo-data').value = today();
+  }
+  // prefill sms/proxy from config
+  if (!editingCicloId) {
+    document.getElementById('ciclo-sms').value = db.config.sms || '';
+    document.getElementById('ciclo-proxy').value = db.config.proxy || '';
+  }
+  document.getElementById('modal-ciclo-title').textContent = editingCicloId ? 'Editar Ciclo' : 'Novo Ciclo CPA';
+  calcCicloPreview();
+}
+
+function resetCicloForm() {
+  ['ciclo-id','ciclo-conta','ciclo-obs'].forEach(id => document.getElementById(id).value = '');
+  ['ciclo-dep','ciclo-bau','ciclo-saque','ciclo-sms','ciclo-proxy','ciclo-outros'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ciclo-data').value = today();
+  document.getElementById('ciclo-status').value = 'Em andamento';
+  calcCicloPreview();
+}
+
+function calcCicloPreview() {
+  const dep = parseNum('ciclo-dep');
+  const saque = parseNum('ciclo-saque');
+  const sms = parseNum('ciclo-sms');
+  const proxy = parseNum('ciclo-proxy');
+  const outros = parseNum('ciclo-outros');
+  const bruto = saque - dep;
+  const gastos = sms + proxy + outros;
+  const liq = bruto - gastos;
+  document.getElementById('prev-bruto').textContent = fmt(bruto);
+  document.getElementById('prev-bruto').style.color = bruto >= 0 ? 'var(--accent)' : 'var(--danger)';
+  document.getElementById('prev-gastos').textContent = fmt(gastos);
+  document.getElementById('prev-liq').textContent = fmt(liq);
+  document.getElementById('prev-liq').style.color = liq >= 0 ? 'var(--accent)' : 'var(--danger)';
+}
+
+function saveCiclo() {
+  const plat = document.getElementById('ciclo-plat').value;
+  const dep = parseNum('ciclo-dep');
+
+  if (!plat) return alert('Selecione uma plataforma.');
+  if (!dep) return alert('Informe o valor do depósito.');
+
+  const ciclo = {
+    id: editingCicloId || uid(),
+    plat,
+    conta: document.getElementById('ciclo-conta').value.trim() || '#' + (db.ciclos.length + 1),
+    data: document.getElementById('ciclo-data').value,
+    dep: parseNum('ciclo-dep'),
+    bau: parseNum('ciclo-bau'),
+    saque: parseNum('ciclo-saque'),
+    sms: parseNum('ciclo-sms'),
+    proxy: parseNum('ciclo-proxy'),
+    outros: parseNum('ciclo-outros'),
+    status: document.getElementById('ciclo-status').value,
+    obs: document.getElementById('ciclo-obs').value.trim()
+  };
+
+  if (editingCicloId) {
+    const idx = db.ciclos.findIndex(c => c.id === editingCicloId);
+    if (idx >= 0) db.ciclos[idx] = ciclo;
+  } else {
+    db.ciclos.push(ciclo);
+  }
+
+  saveDB(db);
+  closeModal('modal-ciclo');
+  renderDashboard();
+  if (document.getElementById('page-ciclos').classList.contains('active')) renderCiclos();
+}
+
+function editCiclo(id) {
+  const c = db.ciclos.find(x => x.id === id);
+  if (!c) return;
+  editingCicloId = id;
+  openModal('modal-ciclo');
+  setTimeout(() => {
+    document.getElementById('ciclo-plat').value = c.plat;
+    document.getElementById('ciclo-conta').value = c.conta;
+    document.getElementById('ciclo-data').value = c.data;
+    document.getElementById('ciclo-dep').value = c.dep;
+    document.getElementById('ciclo-bau').value = c.bau;
+    document.getElementById('ciclo-saque').value = c.saque;
+    document.getElementById('ciclo-sms').value = c.sms;
+    document.getElementById('ciclo-proxy').value = c.proxy;
+    document.getElementById('ciclo-outros').value = c.outros;
+    document.getElementById('ciclo-status').value = c.status;
+    document.getElementById('ciclo-obs').value = c.obs;
+    document.getElementById('modal-ciclo-title').textContent = 'Editar Ciclo';
+    calcCicloPreview();
+  }, 50);
+}
+
+function deleteCiclo(id) {
+  if (!confirm('Deletar este ciclo? Essa ação não pode ser desfeita.')) return;
+  db.ciclos = db.ciclos.filter(c => c.id !== id);
+  saveDB(db);
+  renderDashboard();
+  renderCiclos();
+}
+
+function renderCiclosRows(ciclos, tbody, showTotals) {
+  const platFilter = document.getElementById('filter-plat')?.value || '';
+  const statusFilter = document.getElementById('filter-status')?.value || '';
+
+  let filtered = ciclos;
+  if (platFilter) filtered = filtered.filter(c => c.plat === platFilter);
+  if (statusFilter) filtered = filtered.filter(c => c.status === statusFilter);
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="12"><div class="empty"><div class="empty-icon">📭</div><p>Nenhum ciclo encontrado.</p></div></td></tr>`;
+    return;
+  }
+
+  let totDep=0, totBau=0, totSaque=0, totBruto=0, totGastos=0, totLiq=0;
+
+  tbody.innerHTML = filtered.map((c,i) => {
+    const pl = getPlat(c.plat);
+    const { bruto, gastos, liq } = cicloLucroLiq(c);
+    totDep += c.dep; totBau += c.bau; totSaque += c.saque;
+    totBruto += bruto; totGastos += gastos; totLiq += liq;
+    const liqColor = liq >= 0 ? 'var(--accent)' : 'var(--danger)';
+    return `<tr>
+      <td class="num" style="color:var(--muted)">${i+1}</td>
+      <td><strong>${pl.nome}</strong></td>
+      <td>${c.conta}</td>
+      <td class="num">${fmt(c.dep)}</td>
+      <td class="num" style="color:var(--accent2)">${fmt(c.bau)}</td>
+      <td class="num">${fmt(c.saque)}</td>
+      <td class="num" style="color:${bruto>=0?'var(--accent)':'var(--danger)'}">${fmt(bruto)}</td>
+      <td class="num" style="color:var(--danger)">${fmt(gastos)}</td>
+      <td class="num" style="color:${liqColor};font-weight:700">${fmt(liq)}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="color:var(--muted);font-size:12px">${c.data || ''}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editCiclo('${c.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteCiclo('${c.id}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  if (showTotals) {
+    const tf = document.getElementById('ciclos-total');
+    if (tf) tf.innerHTML = `
+      <td colspan="3"><strong>TOTAL (${filtered.length} ciclos)</strong></td>
+      <td class="num"><strong>${fmt(totDep)}</strong></td>
+      <td class="num"><strong>${fmt(totBau)}</strong></td>
+      <td class="num"><strong>${fmt(totSaque)}</strong></td>
+      <td class="num" style="color:${totBruto>=0?'var(--accent)':'var(--danger)'}"><strong>${fmt(totBruto)}</strong></td>
+      <td class="num" style="color:var(--danger)"><strong>${fmt(totGastos)}</strong></td>
+      <td class="num" style="color:${totLiq>=0?'var(--accent)':'var(--danger)'}"><strong>${fmt(totLiq)}</strong></td>
+      <td colspan="3"></td>
+    `;
+  }
+}
+
+function renderCiclos() {
+  renderCiclosRows(db.ciclos, document.getElementById('ciclos-table'), true);
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard() {
+  const now = new Date();
+  document.getElementById('dash-periodo').textContent =
+    now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+
+  const totalDep = db.ciclos.reduce((a,c) => a + (parseFloat(c.dep)||0), 0);
+  const totalLiq = db.ciclos.reduce((a,c) => a + cicloLucroLiq(c).liq, 0);
+  const totalGastos = db.ciclos.reduce((a,c) => a + cicloLucroLiq(c).gastos, 0);
+  const capital = (parseFloat(db.config.capital)||0) + totalLiq;
+  const roi = totalDep ? (totalLiq / totalDep * 100) : 0;
+
+  document.getElementById('kpi-capital').textContent = fmt(capital);
+  document.getElementById('kpi-capital-sub').textContent = `Base: ${fmt(db.config.capital||0)}`;
+  document.getElementById('kpi-lucro').textContent = fmt(totalLiq);
+  document.getElementById('kpi-roi').textContent = `ROI: ${roi.toFixed(1)}%`;
+  document.getElementById('kpi-dep').textContent = fmt(totalDep);
+  document.getElementById('kpi-dep-sub').textContent = `${db.ciclos.length} ciclos`;
+  document.getElementById('kpi-gastos').textContent = fmt(totalGastos);
+  document.getElementById('kpi-gastos-sub').textContent = 'SMS + Proxy + Outros';
+
+  // status breakdown
+  const statMap = {};
+  db.ciclos.forEach(c => { statMap[c.status] = (statMap[c.status]||0)+1; });
+  const colors = {'Concluído':'dot-green','Em andamento':'dot-blue','Aguardando saque':'dot-warn','Cancelado':'dot-red'};
+  document.getElementById('status-breakdown').innerHTML = Object.entries(statMap).length
+    ? Object.entries(statMap).map(([k,v]) =>
+        `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+          <div><span class="status-dot ${colors[k]||'dot-blue'}"></span>${k}</div>
+          <strong>${v}</strong>
+        </div>`).join('')
+    : '<div class="empty" style="padding:20px"><p>Nenhum ciclo ainda.</p></div>';
+
+  // plat breakdown
+  const platMap = {};
+  db.ciclos.forEach(c => {
+    const n = getPlat(c.plat).nome;
+    if (!platMap[n]) platMap[n] = { count:0, liq:0 };
+    platMap[n].count++;
+    platMap[n].liq += cicloLucroLiq(c).liq;
+  });
+  document.getElementById('plat-breakdown').innerHTML = Object.entries(platMap).length
+    ? Object.entries(platMap).map(([k,v]) =>
+        `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+          <div style="font-size:13px">${k} <span style="color:var(--muted);font-size:11px">(${v.count} ciclos)</span></div>
+          <span style="color:${v.liq>=0?'var(--accent)':'var(--danger)'};font-family:var(--mono);font-size:13px">${fmt(v.liq)}</span>
+        </div>`).join('')
+    : '<div class="empty" style="padding:20px"><p>Nenhum dado.</p></div>';
+
+  // tabela últimos 10
+  const recentes = [...db.ciclos].sort((a,b) => (b.data||'').localeCompare(a.data||'')).slice(0,10);
+  const tbody = document.getElementById('dash-table');
+  if (!recentes.length) {
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="empty-icon">🚀</div><p>Nenhum ciclo registrado. Crie o primeiro!</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recentes.map((c,i) => {
+    const pl = getPlat(c.plat);
+    const { bruto, liq } = cicloLucroLiq(c);
+    return `<tr>
+      <td class="num" style="color:var(--muted)">${i+1}</td>
+      <td><strong>${pl.nome}</strong></td>
+      <td class="num">${fmt(c.dep)}</td>
+      <td class="num" style="color:var(--accent2)">${fmt(c.bau)}</td>
+      <td class="num">${fmt(c.saque)}</td>
+      <td class="num" style="color:${liq>=0?'var(--accent)':'var(--danger)'};font-weight:700">${fmt(liq)}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="color:var(--muted);font-size:12px">${c.data||''}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="editCiclo('${c.id}')">✏️</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  DIÁRIO
+// ══════════════════════════════════════════
+const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+  'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderDiario();
+}
+
+function renderDiario() {
+  document.getElementById('month-label').textContent = `${MONTHS_PT[currentMonth]} ${currentYear}`;
+  const prefix = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
+  const dias = db.diario.filter(d => d.data.startsWith(prefix));
+
+  const totalBruto = dias.reduce((a,d) => a + (parseFloat(d.lucro_bruto)||0), 0);
+  const totalGastos = dias.reduce((a,d) => a + (parseFloat(d.gastos)||0), 0);
+  const totalLiq = totalBruto - totalGastos;
+  const pos = dias.filter(d => (parseFloat(d.lucro_bruto)||0) - (parseFloat(d.gastos)||0) > 0).length;
+  const neg = dias.filter(d => (parseFloat(d.lucro_bruto)||0) - (parseFloat(d.gastos)||0) < 0).length;
+
+  // ciclos do mês
+  const ciclosMes = db.ciclos.filter(c => (c.data||'').startsWith(prefix)).length;
+
+  document.getElementById('month-lucro').textContent = fmt(totalLiq);
+  document.getElementById('month-lucro').style.color = totalLiq >= 0 ? 'var(--accent)' : 'var(--danger)';
+  document.getElementById('month-pos').textContent = pos;
+  document.getElementById('month-neg').textContent = neg;
+  document.getElementById('month-ciclos').textContent = ciclosMes;
+
+  // calendário
+  const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
+  const todayStr = today();
+  const grid = document.getElementById('day-grid');
+  grid.innerHTML = '';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${prefix}-${String(d).padStart(2,'0')}`;
+    const reg = dias.find(x => x.data === dateStr);
+    let cls = 'day-cell';
+    if (dateStr === todayStr) cls += ' today-cell';
+    const liq = reg ? (parseFloat(reg.lucro_bruto)||0) - (parseFloat(reg.gastos)||0) : null;
+    if (liq !== null && liq > 0) cls += ' has-pos';
+    else if (liq !== null && liq < 0) cls += ' has-neg';
+
+    const cell = document.createElement('div');
+    cell.className = cls;
+    cell.onclick = () => openDayModal(dateStr);
+    cell.innerHTML = `<div class="day-n">${d}</div>
+      ${reg ? `<div class="day-v" style="color:${liq>=0?'var(--accent)':'var(--danger)'}">${liq>=0?'+':''}${fmtN(liq)}</div>` : ''}`;
+    grid.appendChild(cell);
+  }
+
+  // tabela
+  const tbody = document.getElementById('diario-table');
+  const sorted = [...dias].sort((a,b) => a.data.localeCompare(b.data));
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📅</div><p>Nenhum registro neste mês. Clique num dia do calendário.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = sorted.map(d => {
+    const liq = (parseFloat(d.lucro_bruto)||0) - (parseFloat(d.gastos)||0);
+    return `<tr>
+      <td>${d.data.slice(8,10)}/${MONTHS_PT[currentMonth].slice(0,3)}</td>
+      <td class="num" style="color:var(--accent)">${fmt(d.lucro_bruto)}</td>
+      <td class="num" style="color:var(--danger)">${fmt(d.gastos)}</td>
+      <td class="num" style="color:${liq>=0?'var(--accent)':'var(--danger)'};font-weight:700">${fmt(liq)}</td>
+      <td class="num">${fmt(d.capital)}</td>
+      <td style="color:var(--muted);font-size:12px">${d.nota||'—'}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="openDayModal('${d.data}')">✏️</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteDia('${d.id}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openDayModal(dateStr) {
+  editingDiaId = null;
+  document.getElementById('dia-data').value = dateStr || today();
+  document.getElementById('dia-capital').value = '';
+  document.getElementById('dia-lucro-bruto').value = '';
+  document.getElementById('dia-gastos').value = '';
+  document.getElementById('dia-nota').value = '';
+
+  if (dateStr) {
+    const reg = db.diario.find(d => d.data === dateStr);
+    if (reg) {
+      editingDiaId = reg.id;
+      document.getElementById('dia-capital').value = reg.capital;
+      document.getElementById('dia-lucro-bruto').value = reg.lucro_bruto;
+      document.getElementById('dia-gastos').value = reg.gastos;
+      document.getElementById('dia-nota').value = reg.nota;
+    }
+  }
+  document.getElementById('modal-dia-title').textContent = editingDiaId ? 'Editar Dia' : 'Registrar Dia';
+  openModal('modal-dia');
+}
+
+function saveDia() {
+  const data = document.getElementById('dia-data').value;
+  if (!data) return alert('Informe a data.');
+  const reg = {
+    id: editingDiaId || uid(),
+    data,
+    capital: parseNum('dia-capital'),
+    lucro_bruto: parseNum('dia-lucro-bruto'),
+    gastos: parseNum('dia-gastos'),
+    nota: document.getElementById('dia-nota').value.trim()
+  };
+  if (editingDiaId) {
+    const idx = db.diario.findIndex(d => d.id === editingDiaId);
+    if (idx >= 0) db.diario[idx] = reg;
+  } else {
+    // prevent duplicate by date
+    const exist = db.diario.findIndex(d => d.data === data);
+    if (exist >= 0) db.diario[exist] = { ...reg, id: db.diario[exist].id };
+    else db.diario.push(reg);
+  }
+  saveDB(db);
+  closeModal('modal-dia');
+  renderDiario();
+}
+
+function deleteDia(id) {
+  if (!confirm('Deletar este registro?')) return;
+  db.diario = db.diario.filter(d => d.id !== id);
+  saveDB(db);
+  renderDiario();
+}
+
+// ══════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════
+function renderConfig() {
+  document.getElementById('cfg-capital').value = db.config.capital || '';
+  document.getElementById('cfg-meta').value = db.config.meta || '';
+  document.getElementById('cfg-sms').value = db.config.sms || '';
+  document.getElementById('cfg-proxy').value = db.config.proxy || '';
+  renderPlatList();
+}
+
+function saveConfig() {
+  db.config.capital = parseFloat(document.getElementById('cfg-capital').value) || 0;
+  db.config.meta = parseFloat(document.getElementById('cfg-meta').value) || 0;
+  db.config.sms = parseFloat(document.getElementById('cfg-sms').value) || 0;
+  db.config.proxy = parseFloat(document.getElementById('cfg-proxy').value) || 0;
+  saveDB(db);
+}
+
+function renderPlatList() {
+  document.getElementById('plat-list').innerHTML = db.plataformas.map(p =>
+    `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <strong>${p.nome}</strong>
+        <span style="color:var(--muted);font-size:12px;margin-left:8px">Dep: ${fmt(p.dep)} | Bau: ${fmt(p.bau)}</span>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deletePlat('${p.id}')">✕</button>
+    </div>`
+  ).join('') || '<div style="color:var(--muted);font-size:13px">Nenhuma plataforma cadastrada.</div>';
+}
+
+function addPlat() {
+  const nome = document.getElementById('new-plat-name').value.trim();
+  const dep = parseFloat(document.getElementById('new-plat-dep').value) || 0;
+  const bau = parseFloat(document.getElementById('new-plat-bau').value) || 0;
+  if (!nome) return alert('Informe o nome da plataforma.');
+  db.plataformas.push({ id: uid(), nome, dep, bau });
+  saveDB(db);
+  document.getElementById('new-plat-name').value = '';
+  document.getElementById('new-plat-dep').value = '';
+  document.getElementById('new-plat-bau').value = '';
+  renderPlatList();
+}
+
+function deletePlat(id) {
+  if (db.ciclos.some(c => c.plat === id)) {
+    return alert('Não é possível deletar: há ciclos usando esta plataforma.');
+  }
+  if (!confirm('Deletar esta plataforma?')) return;
+  db.plataformas = db.plataformas.filter(p => p.id !== id);
+  saveDB(db);
+  renderPlatList();
+}
+
+// ══════════════════════════════════════════
+//  FILTROS E UTILS
+// ══════════════════════════════════════════
+function populatePlatFilter() {
+  const sel = document.getElementById('filter-plat');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Todas as plataformas</option>' +
+    db.plataformas.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+  sel.value = current;
+}
+
+// ══════════════════════════════════════════
+//  EXPORT / IMPORT
+// ══════════════════════════════════════════
+function exportCSV() {
+  const rows = [['ID','Plataforma','Conta','Data','Deposito','Bau','Saque','SMS','Proxy','Outros','Lucro Bruto','Gastos','Lucro Liq','Status','Obs']];
+  db.ciclos.forEach(c => {
+    const pl = getPlat(c.plat).nome;
+    const { bruto, gastos, liq } = cicloLucroLiq(c);
+    rows.push([c.id, pl, c.conta, c.data, c.dep, c.bau, c.saque, c.sms, c.proxy, c.outros, bruto.toFixed(2), gastos.toFixed(2), liq.toFixed(2), c.status, c.obs]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cpa_ciclos_${today()}.csv`;
+  a.click();
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cpa_backup_${today()}.json`;
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.ciclos || !data.plataformas) throw new Error('Formato inválido');
+      db = { ...defaultDB(), ...data };
+      saveDB(db);
+      renderDashboard();
+      renderConfig();
+      alert('Dados restaurados com sucesso!');
+    } catch { alert('Arquivo inválido. Use um backup gerado por este sistema.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function clearAll() {
+  if (!confirm('Apagar TODOS os dados? Faça um backup antes!')) return;
+  if (!confirm('Tem certeza absoluta? Isso é irreversível.')) return;
+  db = defaultDB();
+  saveDB(db);
+  renderDashboard();
+  renderConfig();
+  alert('Dados apagados.');
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+renderDashboard();
+</script>
+</body>
+</html>
